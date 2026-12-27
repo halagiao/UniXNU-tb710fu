@@ -180,6 +180,33 @@ workflows:
             shasum -a 256 "$tree/scripts/build-tb710fu-gop-display.py"
           done
 
+      - name: Seed DriverKit header cache without GitHub API (rate limit)
+        script: |
+          set -euo pipefail
+          work=$(cat .work/resolved-work.txt)
+          dest="$work/tree/.cache/sources"
+          mkdir -p "$dest"
+          seed() {
+            tag="$1"; path="$2"; out="$3"
+            tmp=$(mktemp -d)
+            git clone -q --depth 1 --branch "$tag" --filter=blob:none --sparse https://github.com/apple-oss-distributions/xnu.git "$tmp/xnu"
+            git -C "$tmp/xnu" ls-tree HEAD "$path" | python3 -c '
+          import json,sys
+          tag,path=sys.argv[1],sys.argv[2]
+          entries=[]
+          for line in sys.stdin:
+              meta,name=line.rstrip("\n").split("\t")
+              mode,typ,sha=meta.split()
+              entries.append({"name":name.split("/")[-1],"type":"file" if typ=="blob" else "dir","sha":sha,"download_url":f"https://raw.githubusercontent.com/apple-oss-distributions/xnu/{tag}/{name}"})
+          print(json.dumps(entries))
+          ' "$tag" "$path" > "$out"
+            echo "seeded $out $(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "$out") entries"
+            rm -rf "$tmp"
+          }
+          seed xnu-10063.121.3 iokit/DriverKit "$dest/xnu-driverkit-10063.121.3.json"
+          seed xnu-10063.121.3 iokit/DriverKit/crypto "$dest/xnu-driverkit-crypto-10063.121.3.json"
+          seed xnu-8796.101.5 EXTERNAL_HEADERS/TrustCache "$dest/xnu-trustcache-8796.101.5.json"
+
       - name: Build and verify the native arm64e kernel
         script: python3 tools/ci_kernel.py native
 
