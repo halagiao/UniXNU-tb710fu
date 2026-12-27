@@ -320,7 +320,10 @@ workflows:
       - name: Install python 3.13 and ipsw tool
         script: |
           set -euo pipefail
-          brew install python@3.13 blacktop/tap/ipsw
+          brew install python@3.13
+          curl -fsSL -o /tmp/ipsw.tar.gz https://github.com/blacktop/ipsw/releases/download/v3.1.763/ipsw_3.1.763_macOS_arm64.tar.gz
+          tar -xzf /tmp/ipsw.tar.gz -C /tmp
+          install -m 755 /tmp/ipsw /opt/homebrew/bin/ipsw
           export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$PATH"
           echo "PATH=/opt/homebrew/opt/python@3.13/libexec/bin:$PATH" >> "$CM_ENV"
           python3 --version
