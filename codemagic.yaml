@@ -120,6 +120,10 @@ workflows:
           # brew link is the persistent equivalent on Codemagic.
           brew link --overwrite python@3.13 || true
           brew link --overwrite unifdef || true
+          # Codemagic image puts pyenv 3.12.7 shims ahead of brew; force
+          # brew python 3.13 first for this and all later steps.
+          export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$PATH"
+          echo "PATH=/opt/homebrew/opt/python@3.13/libexec/bin:$PATH" >> "$CM_ENV"
           hash -r
           which python3; python3 --version
           python3 -c 'import sys; assert sys.version_info[:2] == (3, 13), sys.version'
