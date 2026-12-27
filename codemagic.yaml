@@ -311,8 +311,8 @@ workflows:
         script: |
           set -euo pipefail
           mkdir -p .work
-          git clone -q https://github.com/UniXNU/UniXNU.git .work/UniXNU
-          git -C .work/UniXNU checkout -q 0c1bac3d51a3009dca1708b15a5198f4b43d057a
+          git clone --filter=blob:none https://github.com/UniXNU/UniXNU.git .work/UniXNU
+          git -C .work/UniXNU checkout 0c1bac3d51a3009dca1708b15a5198f4b43d057a
           git -C .work/UniXNU submodule update --init --depth 1 -- drivers/DarwinBoot
           test -f .work/UniXNU/drivers/DarwinBoot/Test/packed_ramdisk.py
           git -C .work/UniXNU fetch --depth 1 origin ce025d6bc87e550590aa1e972191d98a67fa17c5
