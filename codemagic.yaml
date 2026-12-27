@@ -112,7 +112,7 @@ workflows:
       - name: Install host tools (python 3.13, llvm, lld, mtools, dtc, unifdef)
         script: |
           set -euo pipefail
-          brew install python@3.13 llvm lld mtools dtc
+          brew install python@3.13 llvm lld mtools dtc cmake ninja glslang
           if ! command -v unifdef >/dev/null; then
             brew install unifdef
           fi
