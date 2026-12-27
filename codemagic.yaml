@@ -206,10 +206,10 @@ workflows:
           seed xnu-10063.121.3 iokit/DriverKit "$dest/xnu-driverkit-10063.121.3.json"
           seed xnu-10063.121.3 iokit/DriverKit/crypto "$dest/xnu-driverkit-crypto-10063.121.3.json"
           seed xnu-8796.101.5 EXTERNAL_HEADERS/TrustCache "$dest/xnu-trustcache-8796.101.5.json"
-          cp "$dest"/xnu-*.json .work/UniXNU/.cache/sources/
+          cp "$dest"/xnu-*.json .work/UniXNU/.cache/sources/ || true
           for tree in .work/UniXNU/out/tb710fu/*/tb710fu_macos/tree; do
             mkdir -p "$tree/.cache/sources"
-            cp "$dest"/xnu-*.json "$tree/.cache/sources/"
+            cp "$dest"/xnu-*.json "$tree/.cache/sources/" || true
           done
           ls -l "$dest"
 
