@@ -185,12 +185,12 @@ workflows:
           set -euo pipefail
           work=$(cat .work/resolved-work.txt)
           dest="$work/tree/.cache/sources"
-          mkdir -p "$dest"
+          mkdir -p "$dest" .work/UniXNU/.cache/sources
           seed() {
             tag="$1"; path="$2"; out="$3"
             tmp=$(mktemp -d)
             git clone -q --depth 1 --branch "$tag" --filter=blob:none --sparse https://github.com/apple-oss-distributions/xnu.git "$tmp/xnu"
-            git -C "$tmp/xnu" ls-tree HEAD "$path" | python3 -c '
+            git -C "$tmp/xnu" ls-tree HEAD "$path/" | python3 -c '
           import json,sys
           tag,path=sys.argv[1],sys.argv[2]
           entries=[]
@@ -206,6 +206,12 @@ workflows:
           seed xnu-10063.121.3 iokit/DriverKit "$dest/xnu-driverkit-10063.121.3.json"
           seed xnu-10063.121.3 iokit/DriverKit/crypto "$dest/xnu-driverkit-crypto-10063.121.3.json"
           seed xnu-8796.101.5 EXTERNAL_HEADERS/TrustCache "$dest/xnu-trustcache-8796.101.5.json"
+          cp "$dest"/xnu-*.json .work/UniXNU/.cache/sources/
+          for tree in .work/UniXNU/out/tb710fu/*/tb710fu_macos/tree; do
+            mkdir -p "$tree/.cache/sources"
+            cp "$dest"/xnu-*.json "$tree/.cache/sources/"
+          done
+          ls -l "$dest"
 
       - name: Build and verify the native arm64e kernel
         script: python3 tools/ci_kernel.py native
