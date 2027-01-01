@@ -373,8 +373,26 @@ workflows:
           set -euo pipefail
           brew install python@3.13 llvm bison ninja
           export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$(brew --prefix bison)/bin:$(brew --prefix llvm)/bin:$PATH"
+          which python3; python3 --version
+          python3 -c 'import sys; assert sys.version_info[:2] == (3, 13), sys.version'
+          # fixed5: brew python is PEP 668 externally-managed, so a bare
+          # pip-installing into it fails (PEP 668). Install the Adreno
+          # compiler requirements into a dedicated venv instead, and put
+          # the venv first on PATH (persisted via $CM_ENV) so the Build
+          # step's `python3 scripts/build-tb710fu-native-metal-v2.py`
+          # resolves to the venv interpreter with those packages.
+          VENV="$HOME/.venv-stage8"
+          rm -rf "$VENV"
+          python3 -m venv "$VENV"
+          "$VENV/bin/python" -m pip install --quiet --upgrade pip
+          "$VENV/bin/python" -m pip install --quiet -r .work/UniXNU/scripts/requirements-adreno-compiler.txt
+          export PATH="$VENV/bin:$PATH"
+          export VIRTUAL_ENV="$VENV"
           echo "PATH=$PATH" >> "$CM_ENV"
-          python3 -m pip install --quiet -r .work/UniXNU/scripts/requirements-adreno-compiler.txt
+          echo "VIRTUAL_ENV=$VENV" >> "$CM_ENV"
+          hash -r
+          which python3; python3 --version; python3 -m pip --version
+          python3 -c 'import sys; assert sys.prefix == sys.base_prefix or "venv" in sys.prefix or sys.prefix.endswith(".venv-stage8"), sys.prefix; print("venv prefix:", sys.prefix)'
           rustup toolchain install 1.98.0 --profile minimal --component rust-src
           cargo +1.98.0 --version
           xcodebuild -version
