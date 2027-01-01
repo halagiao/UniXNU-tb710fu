@@ -45,7 +45,7 @@
 
 workflows:
   tb710fu-kernel-prelink:
-    name: TB710FU macOS 27 kernel (prelink)
+    name: TB710FU Stage8 kernel (prelink)
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
@@ -65,6 +65,18 @@ workflows:
     # No `triggering:` section on purpose: manual start only, so pushes to
     # the fork never burn free minutes.
     scripts:
+      - name: Stage8 checkout exact base and apply patches
+        script: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
+          git -C /tmp/stage8-src checkout 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
+          echo LS0tIGEvcGFja2FnZS9UYjcxMGZ1SXJpcy9UYjcxMGZ1SXJpc0lucHV0cy5oCisrKyBiL3BhY2thZ2UvVGI3MTBmdUlyaXMvVGI3MTBmdUlyaXNJbnB1dHMuaApAQCAtMywxMCArMywxMCBAQAogCiAjZGVmaW5lIFRCNzEwRlVfSVJJU19WRlNfUEFUSCAiL3ByaXZhdGUvdmFyL2Zpcm13YXJlL3Fjb20vc204NjUwL3hpYW94aW4vZ3QvdnB1MzNfNHYubWJuIgogI2RlZmluZSBUQjcxMEZVX0lSSVNfU0hBMjU2IHsgXAotICAgIDB4OGUsIDB4MTUsIDB4NjEsIDB4MGIsIDB4MTksIDB4YWQsIDB4ZjIsIDB4Y2YsIFwKLSAgICAweGQ3LCAweDE5LCAweDQwLCAweDMyLCAweGFkLCAweDhmLCAweDY0LCAweDM2LCBcCi0gICAgMHg2YiwgMHgxYSwgMHhmMywgMHhhZSwgMHg2NCwgMHhjNSwgMHgxNCwgMHhkMywgXAotICAgIDB4NWEsIDB4NmQsIDB4MzIsIDB4MWMsIDB4MDQsIDB4OGIsIDB4ZTUsIDB4YzYgIFwKKyAgICAweDU1LCAweGE2LCAweDA5LCAweGM5LCAweDgyLCAweGQwLCAweGM5LCAweGRhLCBcCisgICAgMHgyMCwgMHg2NiwgMHhhZCwgMHgzOCwgMHhlOCwgMHhiZiwgMHg4NSwgMHg4ZSwgXAorICAgIDB4YTQsIDB4OGUsIDB4ZTgsIDB4MGQsIDB4M2MsIDB4M2YsIDB4NGEsIDB4NjMsIFwKKyAgICAweGJkLCAweGI3LCAweDc2LCAweDg4LCAweDNmLCAweDJkLCAweDlmLCAweDdmICBcCiB9CiAKICNkZWZpbmUgVEI3MTBGVV9JUklTX0ZJTEVfQllURVMgICAgMjMzOTUyOHUK | base64 -d > /tmp/01.patch
+          echo LS0tIGEvcGFja2FnZS9UYjcxMGZ1UG93ZXIvVGI3MTBmdUJhdHRtZ3IuaAorKysgYi9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5oCkBAIC00NCw2ICs0NCw3IEBACiAjZGVmaW5lIFRCNzEwRlVfQkFUVE1HUl9PUF9SRVFVRVNUX05PVElGSUNBVElPTiAweDA0dQogI2RlZmluZSBUQjcxMEZVX0JBVFRNR1JfT1BfTk9USUZJQ0FUSU9OIDB4MDd1CiAjZGVmaW5lIFRCNzEwRlVfQkFUVE1HUl9PUF9CQVRURVJZX0dFVCAweDMwdQorI2RlZmluZSBUQjcxMEZVX0JBVFRNR1JfT1BfQkFUVEVSWV9TRVQgMHgzMXUKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX09QX1VTQl9HRVQgMHgzMnUKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX09QX1VTQl9TRVQgMHgzM3UKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX1JFUVVFU1RfQllURVMgMjR1CkBAIC03OCw2ICs3OSw4IEBACiAgICAgaW50MzJfdCBsaW1pdF9wb3J0OwogICAgIHVpbnQzMl90IGxpbWl0X2R1ZSwgbGltaXRfaW5fZmxpZ2h0LCBsaW1pdF90cmllcywgbGltaXRfc2V0czsKICAgICBpbnQzMl90IGxpbWl0X3Jlc3VsdDsKKyAgICB1aW50MzJfdCBmY2NfZHVlLCBmY2NfaW5fZmxpZ2h0LCBmY2Nfc2V0czsKKyAgICBpbnQzMl90IGZjY19yZXN1bHQ7CiB9IFRiNzEwZnVCYXR0bWdyOwogCiAvKiBUYjcxMGZ1VXNiSW5wdXRTdGF0dXMuIEEgemVybyBjdXJyZW50IHJlcGx5IGlzIGRpc3RpbmN0IGZyb20gYSBtaXNzaW5nCkBAIC0xMjgsNiArMTMxLDcgQEAKICAqIChvbmUgaW4gZmxpZ2h0LCBvciBub3RoaW5nIGR1ZSkuICovCiB1aW50MzJfdCB0YjcxMGZ1X2JhdHRtZ3JfbmV4dChUYjcxMGZ1QmF0dG1nciAqYiwgdWludDhfdCBvdXRbVEI3MTBGVV9CQVRUTUdSX1JFUVVFU1RfQllURVNdKTsKIC8qIFRoZSBvd25lcidzIHJlcXVlc3QgdGltZXIgcmFuIG91dDogdGhlIGZpZWxkIGlzIHNraXBwZWQgKGEgbGltaXQgc2V0IGNvdW50cyBhcyB0cmllZCkuICovCit2b2lkIHRiNzEwZnVfYmF0dG1ncl9yZXF1ZXN0X2ZjYyhUYjcxMGZ1QmF0dG1nciAqYiwgdWludDMyX3QgdWEpOwogdm9pZCB0YjcxMGZ1X2JhdHRtZ3JfdGltZW91dChUYjcxMGZ1QmF0dG1nciAqYik7CiAvKiBBIG1lc3NhZ2UgZnJvbSB0aGUgY2hhbm5lbDsgcmV0dXJucyBvbmUgb2YgdGhlIEJtKiByZXN1bHRzLiAqLwogaW50IHRiNzEwZnVfYmF0dG1ncl9yZWNlaXZlKFRiNzEwZnVCYXR0bWdyICpiLCBjb25zdCB1aW50OF90ICpkYXRhLCB1aW50MzJfdCBsZW5ndGgpOwotLS0gYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5jCisrKyBiL3BhY2thZ2UvVGI3MTBmdVBvd2VyL1RiNzEwZnVCYXR0bWdyLmMKQEAgLTE0Miw5ICsxNDIsMjQgQEAKICAgICB0YjcxMGZ1X2JhdHRtZ3JfcmVmcmVzaChiLCAwKTsKIH0KIAordm9pZCB0YjcxMGZ1X2JhdHRtZ3JfcmVxdWVzdF9mY2MoVGI3MTBmdUJhdHRtZ3IgKmIsIHVpbnQzMl90IHVhKQoreworICAgIGlmICh1YSA8IDUwMDAwMHUgfHwgdWEgPiAxNTAwMDAwMHUpIHJldHVybjsKKyAgICBiLT5mY2NfZHVlID0gdWE7Cit9CisKIHVpbnQzMl90IHRiNzEwZnVfYmF0dG1ncl9uZXh0KFRiNzEwZnVCYXR0bWdyICpiLCB1aW50OF90IG91dFtUQjcxMEZVX0JBVFRNR1JfUkVRVUVTVF9CWVRFU10pCiB7Ci0gICAgaWYgKGItPmluX2ZsaWdodCB8fCBiLT5saW1pdF9pbl9mbGlnaHQpIHJldHVybiAwOworICAgIGlmIChiLT5pbl9mbGlnaHQgfHwgYi0+bGltaXRfaW5fZmxpZ2h0IHx8IGItPmZjY19pbl9mbGlnaHQpIHJldHVybiAwOworICAgIGlmIChiLT5mY2NfZHVlKSB7CisgICAgICAgIGhlYWRlcihvdXQsIFRCNzEwRlVfQkFUVE1HUl9PUF9CQVRURVJZX1NFVCk7CisgICAgICAgIHB1dDMyKG91dCArIDEyLCAwKTsKKyAgICAgICAgcHV0MzIob3V0ICsgMTYsIDEwKTsgIC8qIEJBVFRfQ0hHX0NUUkxfTElNIChGQ0MsIHVBKSAqLworICAgICAgICBwdXQzMihvdXQgKyAyMCwgYi0+ZmNjX2R1ZSk7CisgICAgICAgIGItPmZjY19pbl9mbGlnaHQgPSBiLT5mY2NfZHVlOworICAgICAgICBiLT5mY2NfZHVlID0gMDsKKyAgICAgICAgcmV0dXJuIFRCNzEwRlVfQkFUVE1HUl9SRVFVRVNUX0JZVEVTOworICAgIH0KICAgICBpZiAoYi0+bGltaXRfZHVlKSB7CiAgICAgICAgIGhlYWRlcihvdXQsIFRCNzEwRlVfQkFUVE1HUl9PUF9VU0JfU0VUKTsKICAgICAgICAgcHV0MzIob3V0ICsgMTIsIDApOwpAQCAtMjE2LDYgKzIzMSw3IEBACiAKIHZvaWQgdGI3MTBmdV9iYXR0bWdyX3RpbWVvdXQoVGI3MTBmdUJhdHRtZ3IgKmIpCiB7CisgICAgaWYgKGItPmZjY19pbl9mbGlnaHQpIHtiLT5mY2NfaW5fZmxpZ2h0ID0gMDsgYi0+ZmNjX3Jlc3VsdCA9IC02MDsgYi0+dGltZW91dHMrKzsgcmV0dXJuO30KICAgICBpZiAoYi0+bGltaXRfaW5fZmxpZ2h0KSB7Yi0+bGltaXRfaW5fZmxpZ2h0ID0gMDsgYi0+bGltaXRfcmVzdWx0ID0gLTYwOyBiLT50aW1lb3V0cysrOyByZXR1cm47fQogICAgIGlmIChiLT5jdXJzb3IgPT0gTk9fQ1lDTEUgfHwgIWItPmluX2ZsaWdodCkgcmV0dXJuOwogICAgIGItPnRpbWVvdXRzKys7CkBAIC0yNjUsNiArMjgxLDE0IEBACiAgICAgICAgIHJldHVybiBCbU5vdGlmaWVkOwogICAgIH0KICAgICBpZiAodHlwZSAhPSBUQjcxMEZVX0JBVFRNR1JfVFlQRV9SRVFVRVNUKSB7Yi0+aWdub3JlZCsrOyByZXR1cm4gQm1JZ25vcmVkO30KKyAgICBpZiAob3Bjb2RlID09IFRCNzEwRlVfQkFUVE1HUl9PUF9CQVRURVJZX1NFVCkgeworICAgICAgICBpZiAoIWItPmZjY19pbl9mbGlnaHQgfHwgbGVuZ3RoIDwgMjQgfHwgbGUzMihkYXRhICsgMTIpICE9IDEwKSB7Yi0+aWdub3JlZCsrOyByZXR1cm4gQm1JZ25vcmVkO30KKyAgICAgICAgYi0+ZmNjX3Jlc3VsdCA9IChpbnQzMl90KWxlMzIoZGF0YSArIDIwKTsKKyAgICAgICAgaWYgKCFiLT5mY2NfcmVzdWx0KSBiLT5mY2Nfc2V0cysrOworICAgICAgICBiLT5mY2NfaW5fZmxpZ2h0ID0gMDsKKyAgICAgICAgdGI3MTBmdV9iYXR0bWdyX3JlZnJlc2goYiwgMCk7ICAvKiByZWFkIEJBVFRfQ0hHX0NUUkxfTElNIGJhY2sgKi8KKyAgICAgICAgcmV0dXJuIEJtQW5zd2VyOworICAgIH0KICAgICBpZiAob3Bjb2RlID09IFRCNzEwRlVfQkFUVE1HUl9PUF9VU0JfU0VUKSB7CiAgICAgICAgIGlmICghYi0+bGltaXRfaW5fZmxpZ2h0IHx8IGxlbmd0aCA8IDI0IHx8IGxlMzIoZGF0YSArIDEyKSAhPSA1KSB7Yi0+aWdub3JlZCsrOyByZXR1cm4gQm1JZ25vcmVkO30KICAgICAgICAgYi0+bGltaXRfcmVzdWx0ID0gKGludDMyX3QpbGUzMihkYXRhICsgMjApOwotLS0gYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dGVyeS5jcHAKKysrIGIvcGFja2FnZS9UYjcxMGZ1UG93ZXIvVGI3MTBmdUJhdHRlcnkuY3BwCkBAIC0zMCw2ICszMCw4IEBACiAjaW5jbHVkZSA8bGlia2Vybi9jKysvT1NTdHJpbmcuaD4KICNpbmNsdWRlIDxwZXhwZXJ0L2RldmljZV90cmVlLmg+CiAjaW5jbHVkZSA8cGV4cGVydC9wZXhwZXJ0Lmg+CisjaW5jbHVkZSA8c3lzL2Vycm5vLmg+CisjaW5jbHVkZSA8c3lzL3N5c2N0bC5oPgogI2luY2x1ZGUgIlFjb21VY3NpLmgiCiAjaW5jbHVkZSAiUWNvbUFsdG1vZGUuaCIKICNpbmNsdWRlICIuLi9UYjcxMGZ1VXNiQ2RjL0NkY1VzYlBvd2VyLmgiCkBAIC02NzAsNiArNjcyLDggQEAKICAgICAgICAgc2V0UHJvcGVydHkoIlRiNzEwZnVVc2JMaW1pdFNldHMiLCAodWludDY0X3QpYm0ubGltaXRfc2V0cywgMzIpOwogICAgICAgICBzZXRQcm9wZXJ0eSgiVGI3MTBmdVVzYkxpbWl0VHJpZXMiLCAodWludDY0X3QpYm0ubGltaXRfdHJpZXMsIDMyKTsKICAgICAgICAgc2V0UHJvcGVydHkoIlRiNzEwZnVVc2JMaW1pdFJlc3VsdCIsICh1aW50NjRfdCkodWludDMyX3QpYm0ubGltaXRfcmVzdWx0LCAzMik7CisgICAgICAgIHNldFByb3BlcnR5KCJUYjcxMGZ1Q2hnRmNjU2V0cyIsICh1aW50NjRfdClibS5mY2Nfc2V0cywgMzIpOworICAgICAgICBzZXRQcm9wZXJ0eSgiVGI3MTBmdUNoZ0ZjY1Jlc3VsdCIsICh1aW50NjRfdCkodWludDMyX3QpYm0uZmNjX3Jlc3VsdCwgMzIpOwogICAgICAgICBwdWJsaXNoQmF0dGVyeURhdGEocyk7CiAgICAgICAgIE9TRGljdGlvbmFyeSAqYWRhcHRlciA9IE9TRGljdGlvbmFyeTo6d2l0aENhcGFjaXR5KDUpOwogICAgICAgICBpZiAoYWRhcHRlcikgewpAQCAtODY0LDYgKzg2OCwxMCBAQAogICAgICAgICAgICAgaWYgKHJlc3VsdCA9PSBCbUFuc3dlciB8fCByZXN1bHQgPT0gQm1DeWNsZURvbmUpIHNlbGYtPnJlcXVlc3QtPmNhbmNlbFRpbWVvdXQoKTsKICAgICAgICAgICAgIHNlbGYtPmhhbmRsZShyZXN1bHQpOwogICAgICAgICB9CisgICAgICAgIGNvbnN0IHVpbnQzMl90IHJlcUZjYyA9IF9fYXRvbWljX2V4Y2hhbmdlX24oJmdSZXF1ZXN0ZWRGY2NVYSwgMHUsIF9fQVRPTUlDX0FDUV9SRUwpOworICAgICAgICBpZiAocmVxRmNjICYmIHNlbGYtPndhc1VwICYmIHNlbGYtPmxpbmspIHsKKyAgICAgICAgICAgIHNlbGYtPnF1ZXVlRmNjKHJlcUZjYyk7CisgICAgICAgIH0KICAgICAgICAgaWYgKHNlbGYtPndhc1VwICYmIHNlbGYtPmxpbmsgJiYKICAgICAgICAgICAgIF9fYXRvbWljX2xvYWRfbigmc2VsZi0+cHJvYmVSZXFTZXEsIF9fQVRPTUlDX0FDUVVJUkUpICE9IHNlbGYtPnByb2JlRG9uZVNlcSkgewogICAgICAgICAgICAgc2VsZi0+cHJvYmVEb25lU2VxID0gX19hdG9taWNfbG9hZF9uKCZzZWxmLT5wcm9iZVJlcVNlcSwgX19BVE9NSUNfQUNRVUlSRSk7CkBAIC05MDcsNiArOTE1LDE0IEBACiAgICAgfQogCiBwdWJsaWM6CisgICAgdm9pZCBxdWV1ZUZjYyh1aW50MzJfdCB1YSkgeworICAgICAgICBpZiAoIXdhc1VwIHx8ICFsaW5rIHx8ICFpbmJveCkgcmV0dXJuOworICAgICAgICB0YjcxMGZ1X2JhdHRtZ3JfcmVxdWVzdF9mY2MoJmJtLCB1YSk7CisgICAgICAgIHB1bXAoKTsKKyAgICB9CisgICAgdm9pZCB3YWtlSW5ib3goKSB7CisgICAgICAgIGlmIChpbmJveCkgaW5ib3gtPmludGVycnVwdE9jY3VycmVkKG51bGxwdHIsIG51bGxwdHIsIDApOworICAgIH0KICAgICB2b2lkIGZyZWUoKSBvdmVycmlkZSB7CiAgICAgICAgIE9TU2FmZVJlbGVhc2VOVUxMKGJhbmspOwogICAgICAgICBPU1NhZmVSZWxlYXNlTlVMTChwYWNrKTsKQEAgLTk3NCw2ICs5OTAsMzIgQEAKIGV4dGVybiAiQyIgdm9pZCB0YjcxMGZ1X2JhdHRlcnlfbWV0YV9pbml0KHZvaWQpIF9fYXNtX18oIl9fR0xPQkFMX19zdWJfSV9UYjcxMGZ1QmF0dGVyeS5jcHAiKTsKIAogc3RhdGljIFRiNzEwZnVCYXR0ZXJ5ICpnQmF0dGVyeUluc3RhbmNlID0gbnVsbHB0cjsKK3N0YXRpYyB1aW50MzJfdCBnUmVxdWVzdGVkRmNjVWEgPSAwOworc3RhdGljIHN0cnVjdCBzeXNjdGxfb2lkIGdDaGdGY2NPaWQ7CisKK3N0YXRpYyBpbnQgY2hnRmNjU3lzY3RsKHN0cnVjdCBzeXNjdGxfb2lkICpvaWQsIHZvaWQgKiwgaW50LCBzdHJ1Y3Qgc3lzY3RsX3JlcSAqcmVxKSB7CisgICAgaW50IHZhbCA9IHN0YXRpY19jYXN0PGludD4oX19hdG9taWNfbG9hZF9uKCZnUmVxdWVzdGVkRmNjVWEsIF9fQVRPTUlDX0FDUVVJUkUpKTsKKyAgICBjb25zdCBpbnQgZXJyID0gc3lzY3RsX2hhbmRsZV9pbnQob2lkLCAmdmFsLCAwLCByZXEpOworICAgIGlmIChlcnIgfHwgIXJlcS0+bmV3cHRyKSByZXR1cm4gZXJyOworICAgIGlmICh2YWwgIT0gMCAmJiAodmFsIDwgNTAwMDAwIHx8IHZhbCA+IDE1MDAwMDAwKSkgcmV0dXJuIEVJTlZBTDsKKyAgICBfX2F0b21pY19zdG9yZV9uKCZnUmVxdWVzdGVkRmNjVWEsIHN0YXRpY19jYXN0PHVpbnQzMl90Pih2YWwpLCBfX0FUT01JQ19SRUxFQVNFKTsKKyAgICBUYjcxMGZ1QmF0dGVyeSAqYiA9IF9fYXRvbWljX2xvYWRfbigmZ0JhdHRlcnlJbnN0YW5jZSwgX19BVE9NSUNfQUNRVUlSRSk7CisgICAgaWYgKHZhbCAhPSAwICYmIGIpIGItPndha2VJbmJveCgpOworICAgIHJldHVybiAwOworfQorCitzdGF0aWMgdm9pZCByZWdpc3RlckNoZ0ZjY1N5c2N0bCgpIHsKKyAgICBhdXRvICZvaWQgPSBnQ2hnRmNjT2lkOworICAgIG9pZC5vaWRfcGFyZW50ID0gJnN5c2N0bF9fa2Vybl9jaGlsZHJlbjsKKyAgICBvaWQub2lkX251bWJlciA9IE9JRF9BVVRPOworICAgIG9pZC5vaWRfa2luZCA9IGludChDVExUWVBFX0lOVCB8IENUTEZMQUdfUlcgfCBDVExGTEFHX0xPQ0tFRCB8IENUTEZMQUdfT0lEMik7CisgICAgb2lkLm9pZF9uYW1lID0gInRiNzEwZnVfY2hnX2ZjY191YSI7CisgICAgb2lkLm9pZF9oYW5kbGVyID0gY2hnRmNjU3lzY3RsOworICAgIG9pZC5vaWRfZm10ID0gIkkiOworICAgIG9pZC5vaWRfZGVzY3IgPSAiV3JpdGUgQkFUVF9DSEdfQ1RSTF9MSU0gKEZDQywgdUEpIHZpYSBQTUlDIEdMSU5LIG9wIDB4MzEgcHJvcCAxMCI7CisgICAgb2lkLm9pZF92ZXJzaW9uID0gU1lTQ1RMX09JRF9WRVJTSU9OOworICAgIHN5c2N0bF9yZWdpc3Rlcl9vaWQoJm9pZCk7Cit9CiAKIGV4dGVybiAiQyIgaW50IHRiNzEwZnVfYmF0dGVyeV91c2JfcHJvYmUodWludDMyX3Qgb3AsIHVpbnQzMl90IHByb3AsIHVpbnQzMl90IHZhbCkKIHsKQEAgLTEwNTgsNSArMTEwMCw2IEBACiAgICAgICAgIHJldHVybjsKICAgICB9CiAgICAgX19hdG9taWNfc3RvcmVfbigmZ0JhdHRlcnlJbnN0YW5jZSwgYmF0dGVyeSwgX19BVE9NSUNfUkVMRUFTRSk7CisgICAgcmVnaXN0ZXJDaGdGY2NTeXNjdGwoKTsKICAgICBiYXR0ZXJ5LT5yZWxlYXNlKCk7ICAvLyB0aGUgcGxhdGZvcm0ncyBhdHRhY2htZW50IGtlZXBzIGl0CiB9Cg== | base64 -d > /tmp/02.patch
+          git -C /tmp/stage8-src apply /tmp/01.patch
+          git -C /tmp/stage8-src apply /tmp/02.patch
+          if grep -rqi 'still_dfps' /tmp/stage8-src/package; then echo STILL_DFPS_PRESENT; exit 1; fi
+          rsync -a --exclude .git --exclude codemagic.yaml /tmp/stage8-src/ ./
+          echo stage8 base ready
       - name: Resolve Xcode 26.6 and record compiler identity
         script: |
           set -euo pipefail
@@ -294,56 +306,46 @@ workflows:
     artifacts:
       - .work/artifacts/**
 
-  tb710fu-data-seed:
-    name: TB710FU macOS 27 Data seed
+  tb710fu-stage8-gpu:
+    name: TB710FU Stage8 NativeMetal V2
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
       xcode: 26.6
-      groups:
-        - data-seed
       vars:
         HOMEBREW_NO_AUTO_UPDATE: "1"
         HOMEBREW_NO_INSTALL_CLEANUP: "1"
         HOMEBREW_NO_ENV_HINTS: "1"
+        GPU_ADDON_BUDGET: "12582912"
     scripts:
-      - name: Clone UniXNU pinned and DarwinBoot submodule
+      - name: Stage8 checkout exact base
         script: |
           set -euo pipefail
+          git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
+          git -C /tmp/stage8-src checkout 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
+          rsync -a --exclude .git --exclude codemagic.yaml /tmp/stage8-src/ ./
+          git clone --filter=blob:none https://github.com/UniXNU/NativeMetal.git external/NativeMetal
+          git -C external/NativeMetal checkout 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
           mkdir -p .work
           git clone --filter=blob:none https://github.com/UniXNU/UniXNU.git .work/UniXNU
           git -C .work/UniXNU checkout 0c1bac3d51a3009dca1708b15a5198f4b43d057a
-          git -C .work/UniXNU submodule update --init --depth 1 -- drivers/DarwinBoot
-          test -f .work/UniXNU/drivers/DarwinBoot/Test/packed_ramdisk.py
-          git -C .work/UniXNU fetch --depth 1 origin ce025d6bc87e550590aa1e972191d98a67fa17c5
-          git -C .work/UniXNU checkout ce025d6bc87e550590aa1e972191d98a67fa17c5 -- scripts/seed-data-grow.py
-      - name: Install python 3.13 and ipsw tool
+      - name: Install tools
         script: |
           set -euo pipefail
-          brew install python@3.13
-          curl -fsSL -o /tmp/ipsw.tar.gz https://github.com/blacktop/ipsw/releases/download/v3.1.763/ipsw_3.1.763_macOS_arm64.tar.gz
-          tar -xzf /tmp/ipsw.tar.gz -C /tmp
-          install -m 755 /tmp/ipsw /opt/homebrew/bin/ipsw
-          export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$PATH"
-          echo "PATH=/opt/homebrew/opt/python@3.13/libexec/bin:$PATH" >> "$CM_ENV"
-          python3 --version
-          test -x /usr/bin/aea
-          test -x /usr/bin/hdiutil
-          test -x "$(command -v ipsw)"
-      - name: Build the writable Data seed (46 GiB, auto-login)
+          brew install python@3.13 llvm bison ninja
+          export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$(brew --prefix bison)/bin:$(brew --prefix llvm)/bin:$PATH"
+          echo "PATH=$PATH" >> "$CM_ENV"
+          python3 -m pip install --quiet -r .work/UniXNU/scripts/requirements-adreno-compiler.txt
+          rustup toolchain install 1.98.0 --profile minimal --component rust-src
+          cargo +1.98.0 --version
+          xcodebuild -version
+      - name: Build NativeMetal V2 addon
         script: |
           set -euo pipefail
-          test -n "${UNIXNU_UNIQUE_CHIP_ID:-}"
-          test -n "${DATA_USER:-}"
-          python3 tools/ci_userdata.py seed \
-            --data-gib 46 \
-            --data-user "$DATA_USER" \
-            --auto-login \
-            --volume-uuid "A7B710F0-8650-4D27-9A01-26C5035F0001" \
-            --data-seed-max-bytes 0
-      - name: Collect seed evidence
-        script: |
-          python3 tools/ci_userdata.py collect || true
-          find .work/artifacts -type f -exec ls -l {} \;
+          python3 scripts/build-tb710fu-native-metal-v2.py --source external/NativeMetal --framework .work/UniXNU --mesa-src .work/mesa-src --mesa-build .work/mesa-compiler-macos27 --out build/tb710fu-native-metal-v2 --work .work/native-metal-v2-work --budget-bytes "$GPU_ADDON_BUDGET" --publish
+          tar -czf build/tb710fu-native-metal-v2/NativeAdrenoMetal.bundle.tar.gz -C build/tb710fu-native-metal-v2 NativeAdrenoMetal.bundle
+          cat build/tb710fu-native-metal-v2/report.json
     artifacts:
-      - .work/artifacts/**
+      - build/tb710fu-native-metal-v2/gpuaddon.bin
+      - build/tb710fu-native-metal-v2/NativeAdrenoMetal.bundle.tar.gz
+      - build/tb710fu-native-metal-v2/report.json
