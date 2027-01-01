@@ -39,6 +39,7 @@ extern "C" unsigned int pmap_cache_attributes(ppnum_t pn);
 #include <pexpert/pexpert.h>
 #include <ptrauth.h>
 #include "GopDisplayTraits.h"
+#include "Tb710fuStillDfps.h"
 #include "Tb710fuInput/Tb710fuInput.h"
 extern "C" {
 #include "Tb710fuInput/Tb710fuBacklightCore.h"
@@ -56,6 +57,7 @@ volatile uint64_t gVsyncSends;
 volatile uint64_t gVsyncDelivered;
 volatile uint64_t gVsyncObs[6];
 volatile unsigned gVsyncObsHz;
+tb710fu_still_dfps::State gStillDfps;
 volatile uint64_t gRelbufDelivered;
 volatile uint64_t gHotplugSends;
 volatile uint64_t gSwapInfoSends;
@@ -878,6 +880,7 @@ extern "C" void native_legacy_frame_observed(unsigned kind, uint64_t count, uint
                                              uint64_t miny, uint64_t maxx, uint64_t maxy)
 {
     gFrames = gFrames + 1;
+    tb710fu_still_dfps::onFrameSubmitted(gStillDfps);
     if (!gFrameLogged) {
         gFrameLogged = true;
         printf("TB710FU GopDisplay: first frame kind=%u count=%llu rect=%llu,%llu-%llu,%llu\n",
@@ -1988,6 +1991,14 @@ extern "C" void tb710fu_gop_display_report(void)
            (unsigned long long)gVsyncObs[2], (unsigned long long)gVsyncObs[3],
            (unsigned long long)gVsyncObs[4], (unsigned long long)gVsyncObs[5]);
     /* What the panel and the controller actually latch, next to what the driver reported above. */
+    printf("TB710FU GopDisplay: still_dfps still=%u entries=%llu exits=%llu still_ticks=%llu "
+           "vsync_withheld=%llu frames=%llu\n",
+           gStillDfps.still ? 1u : 0u,
+           (unsigned long long)gStillDfps.stillEntries,
+           (unsigned long long)gStillDfps.stillExits,
+           (unsigned long long)gStillDfps.stillTicks,
+           (unsigned long long)gStillDfps.vsyncWithheld,
+           (unsigned long long)gStillDfps.framesSubmitted);
     native_legacy_report_vblank();
     native_legacy_report_panel_timing();
     printf("TB710FU GopDisplay: api_power off=%llu on=%llu skipped=%llu failed=%llu\n",
@@ -2128,6 +2139,7 @@ extern "C" void native_legacy_vsync_notify(void *display, uint64_t timestamp, ui
     /* The family's own display-refresh sender. The render server paces its
      * display timer by these messages; pl46's no-op left it without a vblank. */
     gVsyncSends = gVsyncSends + 1;
+    if (!tb710fu_still_dfps::onVsyncTick(gStillDfps)) return;
     typedef void (*Fn)(void *, uint64_t, uint64_t, uint64_t);
     Fn send = legacyFamilyFunction<Fn>(kLegacySwapNotifyDispatchFixture);
     if (!display || !send) {
