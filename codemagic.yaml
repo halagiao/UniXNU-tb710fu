@@ -61,7 +61,6 @@ workflows:
     cache:
       cache_paths:
         - $HOME/Library/Caches/Homebrew
-        - .work/UniXNU/out/feeds
     # No `triggering:` section on purpose: manual start only, so pushes to
     # the fork never burn free minutes.
     scripts:
@@ -116,10 +115,12 @@ workflows:
           if [ ! -d .work/Adreno740/.git ]; then
             git clone --filter=blob:none https://github.com/UniXNU/Adreno740.git .work/Adreno740
           fi
-          git -C .work/Adreno740 fetch --depth 1 origin fabdf173f4de125f4e5d09c961539658694e95f6 || true
-          git -C .work/Adreno740 checkout --detach fabdf173f4de125f4e5d09c961539658694e95f6
+          git -C .work/Adreno740 fetch --depth 1 origin 0bd6c5e4528833401bd635224862c3f111587866 || true
+          git -C .work/Adreno740 checkout --detach 0bd6c5e4528833401bd635224862c3f111587866
           git -C .work/UniXNU rev-parse HEAD
           git -C .work/Adreno740 rev-parse HEAD
+          test "$(git -C .work/UniXNU rev-parse HEAD)" = 0c1bac3d51a3009dca1708b15a5198f4b43d057a
+          test "$(git -C .work/Adreno740 rev-parse HEAD)" = 0bd6c5e4528833401bd635224862c3f111587866
 
       - name: Install host tools (python 3.13, llvm, lld, mtools, dtc, unifdef)
         script: |
