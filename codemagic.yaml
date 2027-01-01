@@ -336,14 +336,38 @@ workflows:
       - name: Stage8 checkout exact base
         script: |
           set -euo pipefail
-          git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
-          git -C /tmp/stage8-src checkout 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
-          rsync -a --exclude .git --exclude codemagic.yaml /tmp/stage8-src/ ./
-          git clone --filter=blob:none https://github.com/UniXNU/NativeMetal.git external/NativeMetal
-          git -C external/NativeMetal checkout 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
+          # fixed4: idempotent checkout. The rsync below copies the base
+          # tree's external/NativeMetal placeholder into ./, so a plain
+          # `git clone ... external/NativeMetal` dies with "already exists
+          # and is not an empty directory". Clean or reuse every clone
+          # target before cloning; reuse only a real git checkout, and
+          # always re-pin to the exact SHA afterwards.
+          if [ -d /tmp/stage8-src/.git ]; then
+            git -C /tmp/stage8-src fetch --filter=blob:none origin 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79 || true
+          else
+            rm -rf /tmp/stage8-src
+            git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
+          fi
+          git -C /tmp/stage8-src checkout -f 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
+          rsync -a --exclude .git --exclude codemagic.yaml --exclude external/NativeMetal /tmp/stage8-src/ ./
+          if [ -d external/NativeMetal/.git ]; then
+            git -C external/NativeMetal fetch --filter=blob:none origin 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911 || true
+          else
+            rm -rf external/NativeMetal
+            git clone --filter=blob:none https://github.com/UniXNU/NativeMetal.git external/NativeMetal
+          fi
+          git -C external/NativeMetal checkout -f 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
           mkdir -p .work
-          git clone --filter=blob:none https://github.com/UniXNU/UniXNU.git .work/UniXNU
-          git -C .work/UniXNU checkout 0c1bac3d51a3009dca1708b15a5198f4b43d057a
+          if [ -d .work/UniXNU/.git ]; then
+            git -C .work/UniXNU fetch --filter=blob:none origin 0c1bac3d51a3009dca1708b15a5198f4b43d057a || true
+          else
+            rm -rf .work/UniXNU
+            git clone --filter=blob:none https://github.com/UniXNU/UniXNU.git .work/UniXNU
+          fi
+          git -C .work/UniXNU checkout -f 0c1bac3d51a3009dca1708b15a5198f4b43d057a
+          test "$(git -C /tmp/stage8-src rev-parse HEAD)" = 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
+          test "$(git -C external/NativeMetal rev-parse HEAD)" = 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
+          test "$(git -C .work/UniXNU rev-parse HEAD)" = 0c1bac3d51a3009dca1708b15a5198f4b43d057a
       - name: Install tools
         script: |
           set -euo pipefail
