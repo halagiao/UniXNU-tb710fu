@@ -388,13 +388,31 @@ workflows:
           "$VENV/bin/python" -m pip install --quiet -r .work/UniXNU/scripts/requirements-adreno-compiler.txt
           export PATH="$VENV/bin:$PATH"
           export VIRTUAL_ENV="$VENV"
-          echo "PATH=$PATH" >> "$CM_ENV"
-          echo "VIRTUAL_ENV=$VENV" >> "$CM_ENV"
           hash -r
           which python3; python3 --version; python3 -m pip --version
           python3 -c 'import sys; assert sys.prefix == sys.base_prefix or "venv" in sys.prefix or sys.prefix.endswith(".venv-stage8"), sys.prefix; print("venv prefix:", sys.prefix)'
+          # fixed6: the Codemagic image has no rustup at all ("rustup:
+          # command not found"). Install it via the official rustup-init
+          # (no default toolchain; the pinned one is installed below),
+          # which drops rustup/cargo/rustc proxies into $HOME/.cargo/bin.
+          # Idempotent: skip the download if rustup is already present.
+          export CARGO_HOME="$HOME/.cargo"
+          export RUSTUP_HOME="$HOME/.rustup"
+          if ! command -v rustup >/dev/null 2>&1 && [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --profile minimal --no-modify-path
+          fi
+          export PATH="$CARGO_HOME/bin:$PATH"
+          hash -r
+          which rustup; rustup --version
           rustup toolchain install 1.98.0 --profile minimal --component rust-src
           cargo +1.98.0 --version
+          rustc +1.98.0 --version
+          # Persist PATH (venv + cargo proxies) and the rustup homes via
+          # $CM_ENV so the Build step resolves python3/cargo/rustc too.
+          echo "PATH=$PATH" >> "$CM_ENV"
+          echo "VIRTUAL_ENV=$VENV" >> "$CM_ENV"
+          echo "CARGO_HOME=$CARGO_HOME" >> "$CM_ENV"
+          echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$CM_ENV"
           xcodebuild -version
       - name: Build NativeMetal V2 addon
         script: |
