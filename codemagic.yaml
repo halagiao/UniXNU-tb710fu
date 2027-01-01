@@ -180,7 +180,21 @@ workflows:
           python3 tools/ci_cache.py adopt --key "$XNU_KEY" --github-output /tmp/ci-output.txt
 
       - name: Initialize pinned UFS and Adreno740 interface submodules
-        script: git -C .work/UniXNU submodule update --init --depth 1 -- kits/VerifiedRoot drivers/VirtioMmioBlock drivers/RamBlock drivers/AppleKeyStoreState drivers/SoftwareAES drivers/GopFramebuffer drivers/Adreno740 drivers/AdrenoMetal kits/ArmSmmu4K kits/AdrenoFirmware kits/AdrenoPM4
+        script: git -C .work/UniXNU submodule update --init --depth 1 -- kits/XnuPrelink kits/VerifiedRoot drivers/VirtioMmioBlock drivers/RamBlock drivers/AppleKeyStoreState drivers/SoftwareAES drivers/GopFramebuffer drivers/Adreno740 drivers/AdrenoMetal kits/ArmSmmu4K kits/AdrenoFirmware kits/AdrenoPM4
+
+      - name: Checkout the locked XnuPrelink revision
+        script: |
+          set -euo pipefail
+          revision=$(python3 -c 'import json; print(json.load(open("upstream.lock.json"))["xnu_prelink"]["commit"])')
+          echo "locked XnuPrelink revision: $revision"
+          # Locked revision c9082c97 is an ancestor of upstream main and is
+          # no longer advertised as a standalone ref; unshallow first
+          # (mirrors .github/workflows/macos-kernel.yml at 7103b17).
+          git -C .work/UniXNU/kits/XnuPrelink fetch --unshallow origin main || git -C .work/UniXNU/kits/XnuPrelink fetch origin main
+          git -C .work/UniXNU/kits/XnuPrelink checkout -q "$revision"
+          git -C .work/UniXNU update-index --cacheinfo "160000,$revision,kits/XnuPrelink"
+          test "$(git -C .work/UniXNU/kits/XnuPrelink rev-parse HEAD)" = "$revision"
+          git -C .work/UniXNU ls-files -s kits/XnuPrelink
 
       - name: Refresh device build scripts in the tree
         script: |
