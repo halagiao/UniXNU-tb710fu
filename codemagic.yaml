@@ -45,7 +45,7 @@
 
 workflows:
   tb710fu-kernel-prelink:
-    name: TB710FU Stage8 kernel (prelink)
+    name: TB710FU Stage9 kernel (prelink)
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
@@ -64,18 +64,18 @@ workflows:
     # No `triggering:` section on purpose: manual start only, so pushes to
     # the fork never burn free minutes.
     scripts:
-      - name: Stage8 checkout exact base and apply patches
+      - name: Stage9 checkout exact base and apply patches
         script: |
           set -euo pipefail
-          git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
-          git -C /tmp/stage8-src checkout 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
+          git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage9-src
+          git -C /tmp/stage9-src checkout dcbb7fa69939aa286f47b53c8f2968b7518f7aee
           echo LS0tIGEvcGFja2FnZS9UYjcxMGZ1SXJpcy9UYjcxMGZ1SXJpc0lucHV0cy5oCisrKyBiL3BhY2thZ2UvVGI3MTBmdUlyaXMvVGI3MTBmdUlyaXNJbnB1dHMuaApAQCAtMywxMCArMywxMCBAQAogCiAjZGVmaW5lIFRCNzEwRlVfSVJJU19WRlNfUEFUSCAiL3ByaXZhdGUvdmFyL2Zpcm13YXJlL3Fjb20vc204NjUwL3hpYW94aW4vZ3QvdnB1MzNfNHYubWJuIgogI2RlZmluZSBUQjcxMEZVX0lSSVNfU0hBMjU2IHsgXAotICAgIDB4OGUsIDB4MTUsIDB4NjEsIDB4MGIsIDB4MTksIDB4YWQsIDB4ZjIsIDB4Y2YsIFwKLSAgICAweGQ3LCAweDE5LCAweDQwLCAweDMyLCAweGFkLCAweDhmLCAweDY0LCAweDM2LCBcCi0gICAgMHg2YiwgMHgxYSwgMHhmMywgMHhhZSwgMHg2NCwgMHhjNSwgMHgxNCwgMHhkMywgXAotICAgIDB4NWEsIDB4NmQsIDB4MzIsIDB4MWMsIDB4MDQsIDB4OGIsIDB4ZTUsIDB4YzYgIFwKKyAgICAweDU1LCAweGE2LCAweDA5LCAweGM5LCAweDgyLCAweGQwLCAweGM5LCAweGRhLCBcCisgICAgMHgyMCwgMHg2NiwgMHhhZCwgMHgzOCwgMHhlOCwgMHhiZiwgMHg4NSwgMHg4ZSwgXAorICAgIDB4YTQsIDB4OGUsIDB4ZTgsIDB4MGQsIDB4M2MsIDB4M2YsIDB4NGEsIDB4NjMsIFwKKyAgICAweGJkLCAweGI3LCAweDc2LCAweDg4LCAweDNmLCAweDJkLCAweDlmLCAweDdmICBcCiB9CiAKICNkZWZpbmUgVEI3MTBGVV9JUklTX0ZJTEVfQllURVMgICAgMjMzOTUyOHUK | base64 -d > /tmp/01.patch
           echo ZGlmZiAtLWdpdCBhL3BhY2thZ2UvVGI3MTBmdVBvd2VyL1RiNzEwZnVCYXR0ZXJ5LmNwcCBiL3BhY2thZ2UvVGI3MTBmdVBvd2VyL1RiNzEwZnVCYXR0ZXJ5LmNwcAppbmRleCA0MzIxNTY2Li41MjIxYzMwIDEwMDY0NAotLS0gYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dGVyeS5jcHAKKysrIGIvcGFja2FnZS9UYjcxMGZ1UG93ZXIvVGI3MTBmdUJhdHRlcnkuY3BwCkBAIC0zMCw5ICszMCwxMiBAQAogI2luY2x1ZGUgPGxpYmtlcm4vYysrL09TU3RyaW5nLmg+CiAjaW5jbHVkZSA8cGV4cGVydC9kZXZpY2VfdHJlZS5oPgogI2luY2x1ZGUgPHBleHBlcnQvcGV4cGVydC5oPgorI2luY2x1ZGUgPHN5cy9lcnJuby5oPgorI2luY2x1ZGUgPHN5cy9zeXNjdGwuaD4KICNpbmNsdWRlICJRY29tVWNzaS5oIgogI2luY2x1ZGUgIlFjb21BbHRtb2RlLmgiCiAjaW5jbHVkZSAiLi4vVGI3MTBmdVVzYkNkYy9DZGNVc2JQb3dlci5oIgorc3RhdGljIHVpbnQzMl90IGdSZXF1ZXN0ZWRGY2NVYSA9IDA7CiBleHRlcm4gIkMiIHsKICNpbmNsdWRlICJUYjcxMGZ1QmF0dG1nci5oIgogI2luY2x1ZGUgIlRiNzEwZnVQb3dlckxpbmsuaCIKQEAgLTY3MCw2ICs2NzMsOCBAQCBjbGFzcyBUYjcxMGZ1QmF0dGVyeSA6IHB1YmxpYyBJT1BNUG93ZXJTb3VyY2UgewogICAgICAgICBzZXRQcm9wZXJ0eSgiVGI3MTBmdVVzYkxpbWl0U2V0cyIsICh1aW50NjRfdClibS5saW1pdF9zZXRzLCAzMik7CiAgICAgICAgIHNldFByb3BlcnR5KCJUYjcxMGZ1VXNiTGltaXRUcmllcyIsICh1aW50NjRfdClibS5saW1pdF90cmllcywgMzIpOwogICAgICAgICBzZXRQcm9wZXJ0eSgiVGI3MTBmdVVzYkxpbWl0UmVzdWx0IiwgKHVpbnQ2NF90KSh1aW50MzJfdClibS5saW1pdF9yZXN1bHQsIDMyKTsKKyAgICAgICAgc2V0UHJvcGVydHkoIlRiNzEwZnVDaGdGY2NTZXRzIiwgKHVpbnQ2NF90KWJtLmZjY19zZXRzLCAzMik7CisgICAgICAgIHNldFByb3BlcnR5KCJUYjcxMGZ1Q2hnRmNjUmVzdWx0IiwgKHVpbnQ2NF90KSh1aW50MzJfdClibS5mY2NfcmVzdWx0LCAzMik7CiAgICAgICAgIHB1Ymxpc2hCYXR0ZXJ5RGF0YShzKTsKICAgICAgICAgT1NEaWN0aW9uYXJ5ICphZGFwdGVyID0gT1NEaWN0aW9uYXJ5Ojp3aXRoQ2FwYWNpdHkoNSk7CiAgICAgICAgIGlmIChhZGFwdGVyKSB7CkBAIC04NjQsNiArODY5LDEwIEBAIGNsYXNzIFRiNzEwZnVCYXR0ZXJ5IDogcHVibGljIElPUE1Qb3dlclNvdXJjZSB7CiAgICAgICAgICAgICBpZiAocmVzdWx0ID09IEJtQW5zd2VyIHx8IHJlc3VsdCA9PSBCbUN5Y2xlRG9uZSkgc2VsZi0+cmVxdWVzdC0+Y2FuY2VsVGltZW91dCgpOwogICAgICAgICAgICAgc2VsZi0+aGFuZGxlKHJlc3VsdCk7CiAgICAgICAgIH0KKyAgICAgICAgY29uc3QgdWludDMyX3QgcmVxRmNjID0gX19hdG9taWNfZXhjaGFuZ2VfbigmZ1JlcXVlc3RlZEZjY1VhLCAwdSwgX19BVE9NSUNfQUNRX1JFTCk7CisgICAgICAgIGlmIChyZXFGY2MgJiYgc2VsZi0+d2FzVXAgJiYgc2VsZi0+bGluaykgeworICAgICAgICAgICAgc2VsZi0+cXVldWVGY2MocmVxRmNjKTsKKyAgICAgICAgfQogICAgICAgICBpZiAoc2VsZi0+d2FzVXAgJiYgc2VsZi0+bGluayAmJgogICAgICAgICAgICAgX19hdG9taWNfbG9hZF9uKCZzZWxmLT5wcm9iZVJlcVNlcSwgX19BVE9NSUNfQUNRVUlSRSkgIT0gc2VsZi0+cHJvYmVEb25lU2VxKSB7CiAgICAgICAgICAgICBzZWxmLT5wcm9iZURvbmVTZXEgPSBfX2F0b21pY19sb2FkX24oJnNlbGYtPnByb2JlUmVxU2VxLCBfX0FUT01JQ19BQ1FVSVJFKTsKQEAgLTkwNyw2ICs5MTYsMTQgQEAgY2xhc3MgVGI3MTBmdUJhdHRlcnkgOiBwdWJsaWMgSU9QTVBvd2VyU291cmNlIHsKICAgICB9CiAKIHB1YmxpYzoKKyAgICB2b2lkIHF1ZXVlRmNjKHVpbnQzMl90IHVhKSB7CisgICAgICAgIGlmICghd2FzVXAgfHwgIWxpbmsgfHwgIWluYm94KSByZXR1cm47CisgICAgICAgIHRiNzEwZnVfYmF0dG1ncl9yZXF1ZXN0X2ZjYygmYm0sIHVhKTsKKyAgICAgICAgcHVtcCgpOworICAgIH0KKyAgICB2b2lkIHdha2VJbmJveCgpIHsKKyAgICAgICAgaWYgKGluYm94KSBpbmJveC0+aW50ZXJydXB0T2NjdXJyZWQobnVsbHB0ciwgbnVsbHB0ciwgMCk7CisgICAgfQogICAgIHZvaWQgZnJlZSgpIG92ZXJyaWRlIHsKICAgICAgICAgT1NTYWZlUmVsZWFzZU5VTEwoYmFuayk7CiAgICAgICAgIE9TU2FmZVJlbGVhc2VOVUxMKHBhY2spOwpAQCAtOTc0LDYgKzk5MSwzMSBAQCBPU0RlZmluZU1ldGFDbGFzc0FuZFN0cnVjdG9ycyhBcHBsZVNtYXJ0QmF0dGVyeUJhbmssIElPU2VydmljZSkKIGV4dGVybiAiQyIgdm9pZCB0YjcxMGZ1X2JhdHRlcnlfbWV0YV9pbml0KHZvaWQpIF9fYXNtX18oIl9fR0xPQkFMX19zdWJfSV9UYjcxMGZ1QmF0dGVyeS5jcHAiKTsKIAogc3RhdGljIFRiNzEwZnVCYXR0ZXJ5ICpnQmF0dGVyeUluc3RhbmNlID0gbnVsbHB0cjsKK3N0YXRpYyBzdHJ1Y3Qgc3lzY3RsX29pZCBnQ2hnRmNjT2lkOworCitzdGF0aWMgaW50IGNoZ0ZjY1N5c2N0bChzdHJ1Y3Qgc3lzY3RsX29pZCAqb2lkLCB2b2lkICosIGludCwgc3RydWN0IHN5c2N0bF9yZXEgKnJlcSkgeworICAgIGludCB2YWwgPSBzdGF0aWNfY2FzdDxpbnQ+KF9fYXRvbWljX2xvYWRfbigmZ1JlcXVlc3RlZEZjY1VhLCBfX0FUT01JQ19BQ1FVSVJFKSk7CisgICAgY29uc3QgaW50IGVyciA9IHN5c2N0bF9oYW5kbGVfaW50KG9pZCwgJnZhbCwgMCwgcmVxKTsKKyAgICBpZiAoZXJyIHx8ICFyZXEtPm5ld3B0cikgcmV0dXJuIGVycjsKKyAgICBpZiAodmFsICE9IDAgJiYgKHZhbCA8IDUwMDAwMCB8fCB2YWwgPiAxNTAwMDAwMCkpIHJldHVybiBFSU5WQUw7CisgICAgX19hdG9taWNfc3RvcmVfbigmZ1JlcXVlc3RlZEZjY1VhLCBzdGF0aWNfY2FzdDx1aW50MzJfdD4odmFsKSwgX19BVE9NSUNfUkVMRUFTRSk7CisgICAgVGI3MTBmdUJhdHRlcnkgKmIgPSBfX2F0b21pY19sb2FkX24oJmdCYXR0ZXJ5SW5zdGFuY2UsIF9fQVRPTUlDX0FDUVVJUkUpOworICAgIGlmICh2YWwgIT0gMCAmJiBiKSBiLT53YWtlSW5ib3goKTsKKyAgICByZXR1cm4gMDsKK30KKworc3RhdGljIHZvaWQgcmVnaXN0ZXJDaGdGY2NTeXNjdGwoKSB7CisgICAgYXV0byAmb2lkID0gZ0NoZ0ZjY09pZDsKKyAgICBvaWQub2lkX3BhcmVudCA9ICZzeXNjdGxfX2tlcm5fY2hpbGRyZW47CisgICAgb2lkLm9pZF9udW1iZXIgPSBPSURfQVVUTzsKKyAgICBvaWQub2lkX2tpbmQgPSBpbnQoQ1RMVFlQRV9JTlQgfCBDVExGTEFHX1JXIHwgQ1RMRkxBR19MT0NLRUQgfCBDVExGTEFHX09JRDIpOworICAgIG9pZC5vaWRfbmFtZSA9ICJ0YjcxMGZ1X2NoZ19mY2NfdWEiOworICAgIG9pZC5vaWRfaGFuZGxlciA9IGNoZ0ZjY1N5c2N0bDsKKyAgICBvaWQub2lkX2ZtdCA9ICJJIjsKKyAgICBvaWQub2lkX2Rlc2NyID0gIldyaXRlIEJBVFRfQ0hHX0NUUkxfTElNIChGQ0MsIHVBKSB2aWEgUE1JQyBHTElOSyBvcCAweDMxIHByb3AgMTAiOworICAgIG9pZC5vaWRfdmVyc2lvbiA9IFNZU0NUTF9PSURfVkVSU0lPTjsKKyAgICBzeXNjdGxfcmVnaXN0ZXJfb2lkKCZvaWQpOworfQogCiBleHRlcm4gIkMiIGludCB0YjcxMGZ1X2JhdHRlcnlfdXNiX3Byb2JlKHVpbnQzMl90IG9wLCB1aW50MzJfdCBwcm9wLCB1aW50MzJfdCB2YWwpCiB7CkBAIC0xMDU4LDUgKzExMDAsNiBAQCBleHRlcm4gIkMiIHZvaWQgdGI3MTBmdV9iYXR0ZXJ5X3N0YXJ0KHZvaWQpCiAgICAgICAgIHJldHVybjsKICAgICB9CiAgICAgX19hdG9taWNfc3RvcmVfbigmZ0JhdHRlcnlJbnN0YW5jZSwgYmF0dGVyeSwgX19BVE9NSUNfUkVMRUFTRSk7CisgICAgcmVnaXN0ZXJDaGdGY2NTeXNjdGwoKTsKICAgICBiYXR0ZXJ5LT5yZWxlYXNlKCk7ICAvLyB0aGUgcGxhdGZvcm0ncyBhdHRhY2htZW50IGtlZXBzIGl0CiB9CmRpZmYgLS1naXQgYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5jIGIvcGFja2FnZS9UYjcxMGZ1UG93ZXIvVGI3MTBmdUJhdHRtZ3IuYwppbmRleCAwNjAwNGQzLi4xMTJmZjU3IDEwMDY0NAotLS0gYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5jCisrKyBiL3BhY2thZ2UvVGI3MTBmdVBvd2VyL1RiNzEwZnVCYXR0bWdyLmMKQEAgLTE0Miw5ICsxNDIsMjQgQEAgdm9pZCB0YjcxMGZ1X2JhdHRtZ3JfdXNiX2NoYW5nZWQoVGI3MTBmdUJhdHRtZ3IgKmIpCiAgICAgdGI3MTBmdV9iYXR0bWdyX3JlZnJlc2goYiwgMCk7CiB9CiAKK3ZvaWQgdGI3MTBmdV9iYXR0bWdyX3JlcXVlc3RfZmNjKFRiNzEwZnVCYXR0bWdyICpiLCB1aW50MzJfdCB1YSkKK3sKKyAgICBpZiAodWEgPCA1MDAwMDB1IHx8IHVhID4gMTUwMDAwMDB1KSByZXR1cm47CisgICAgYi0+ZmNjX2R1ZSA9IHVhOworfQorCiB1aW50MzJfdCB0YjcxMGZ1X2JhdHRtZ3JfbmV4dChUYjcxMGZ1QmF0dG1nciAqYiwgdWludDhfdCBvdXRbVEI3MTBGVV9CQVRUTUdSX1JFUVVFU1RfQllURVNdKQogewotICAgIGlmIChiLT5pbl9mbGlnaHQgfHwgYi0+bGltaXRfaW5fZmxpZ2h0KSByZXR1cm4gMDsKKyAgICBpZiAoYi0+aW5fZmxpZ2h0IHx8IGItPmxpbWl0X2luX2ZsaWdodCB8fCBiLT5mY2NfaW5fZmxpZ2h0KSByZXR1cm4gMDsKKyAgICBpZiAoYi0+ZmNjX2R1ZSkgeworICAgICAgICBoZWFkZXIob3V0LCBUQjcxMEZVX0JBVFRNR1JfT1BfQkFUVEVSWV9TRVQpOworICAgICAgICBwdXQzMihvdXQgKyAxMiwgMCk7CisgICAgICAgIHB1dDMyKG91dCArIDE2LCAxMCk7ICAvKiBCQVRUX0NIR19DVFJMX0xJTSAoRkNDLCB1QSkgKi8KKyAgICAgICAgcHV0MzIob3V0ICsgMjAsIGItPmZjY19kdWUpOworICAgICAgICBiLT5mY2NfaW5fZmxpZ2h0ID0gYi0+ZmNjX2R1ZTsKKyAgICAgICAgYi0+ZmNjX2R1ZSA9IDA7CisgICAgICAgIHJldHVybiBUQjcxMEZVX0JBVFRNR1JfUkVRVUVTVF9CWVRFUzsKKyAgICB9CiAgICAgaWYgKGItPmxpbWl0X2R1ZSkgewogICAgICAgICBoZWFkZXIob3V0LCBUQjcxMEZVX0JBVFRNR1JfT1BfVVNCX1NFVCk7CiAgICAgICAgIHB1dDMyKG91dCArIDEyLCAwKTsKQEAgLTIxNiw2ICsyMzEsNyBAQCBzdGF0aWMgaW50IGZpbmlzaChUYjcxMGZ1QmF0dG1nciAqYikKIAogdm9pZCB0YjcxMGZ1X2JhdHRtZ3JfdGltZW91dChUYjcxMGZ1QmF0dG1nciAqYikKIHsKKyAgICBpZiAoYi0+ZmNjX2luX2ZsaWdodCkge2ItPmZjY19pbl9mbGlnaHQgPSAwOyBiLT5mY2NfcmVzdWx0ID0gLTYwOyBiLT50aW1lb3V0cysrOyByZXR1cm47fQogICAgIGlmIChiLT5saW1pdF9pbl9mbGlnaHQpIHtiLT5saW1pdF9pbl9mbGlnaHQgPSAwOyBiLT5saW1pdF9yZXN1bHQgPSAtNjA7IGItPnRpbWVvdXRzKys7IHJldHVybjt9CiAgICAgaWYgKGItPmN1cnNvciA9PSBOT19DWUNMRSB8fCAhYi0+aW5fZmxpZ2h0KSByZXR1cm47CiAgICAgYi0+dGltZW91dHMrKzsKQEAgLTI2NSw2ICsyODEsMTQgQEAgaW50IHRiNzEwZnVfYmF0dG1ncl9yZWNlaXZlKFRiNzEwZnVCYXR0bWdyICpiLCBjb25zdCB1aW50OF90ICpkYXRhLCB1aW50MzJfdCBsZW4KICAgICAgICAgcmV0dXJuIEJtTm90aWZpZWQ7CiAgICAgfQogICAgIGlmICh0eXBlICE9IFRCNzEwRlVfQkFUVE1HUl9UWVBFX1JFUVVFU1QpIHtiLT5pZ25vcmVkKys7IHJldHVybiBCbUlnbm9yZWQ7fQorICAgIGlmIChvcGNvZGUgPT0gVEI3MTBGVV9CQVRUTUdSX09QX0JBVFRFUllfU0VUKSB7CisgICAgICAgIGlmICghYi0+ZmNjX2luX2ZsaWdodCB8fCBsZW5ndGggPCAyNCB8fCBsZTMyKGRhdGEgKyAxMikgIT0gMTApIHtiLT5pZ25vcmVkKys7IHJldHVybiBCbUlnbm9yZWQ7fQorICAgICAgICBiLT5mY2NfcmVzdWx0ID0gKGludDMyX3QpbGUzMihkYXRhICsgMjApOworICAgICAgICBpZiAoIWItPmZjY19yZXN1bHQpIGItPmZjY19zZXRzKys7CisgICAgICAgIGItPmZjY19pbl9mbGlnaHQgPSAwOworICAgICAgICB0YjcxMGZ1X2JhdHRtZ3JfcmVmcmVzaChiLCAwKTsgIC8qIHJlYWQgQkFUVF9DSEdfQ1RSTF9MSU0gYmFjayAqLworICAgICAgICByZXR1cm4gQm1BbnN3ZXI7CisgICAgfQogICAgIGlmIChvcGNvZGUgPT0gVEI3MTBGVV9CQVRUTUdSX09QX1VTQl9TRVQpIHsKICAgICAgICAgaWYgKCFiLT5saW1pdF9pbl9mbGlnaHQgfHwgbGVuZ3RoIDwgMjQgfHwgbGUzMihkYXRhICsgMTIpICE9IDUpIHtiLT5pZ25vcmVkKys7IHJldHVybiBCbUlnbm9yZWQ7fQogICAgICAgICBiLT5saW1pdF9yZXN1bHQgPSAoaW50MzJfdClsZTMyKGRhdGEgKyAyMCk7CmRpZmYgLS1naXQgYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5oIGIvcGFja2FnZS9UYjcxMGZ1UG93ZXIvVGI3MTBmdUJhdHRtZ3IuaAppbmRleCA1N2QyNWVkLi40MjNmNmMyIDEwMDY0NAotLS0gYS9wYWNrYWdlL1RiNzEwZnVQb3dlci9UYjcxMGZ1QmF0dG1nci5oCisrKyBiL3BhY2thZ2UvVGI3MTBmdVBvd2VyL1RiNzEwZnVCYXR0bWdyLmgKQEAgLTQ0LDYgKzQ0LDcgQEAgZXh0ZXJuICJDIiB7CiAjZGVmaW5lIFRCNzEwRlVfQkFUVE1HUl9PUF9SRVFVRVNUX05PVElGSUNBVElPTiAweDA0dQogI2RlZmluZSBUQjcxMEZVX0JBVFRNR1JfT1BfTk9USUZJQ0FUSU9OIDB4MDd1CiAjZGVmaW5lIFRCNzEwRlVfQkFUVE1HUl9PUF9CQVRURVJZX0dFVCAweDMwdQorI2RlZmluZSBUQjcxMEZVX0JBVFRNR1JfT1BfQkFUVEVSWV9TRVQgMHgzMXUKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX09QX1VTQl9HRVQgMHgzMnUKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX09QX1VTQl9TRVQgMHgzM3UKICNkZWZpbmUgVEI3MTBGVV9CQVRUTUdSX1JFUVVFU1RfQllURVMgMjR1CkBAIC03OCw2ICs3OSw4IEBAIHR5cGVkZWYgc3RydWN0IHsKICAgICBpbnQzMl90IGxpbWl0X3BvcnQ7CiAgICAgdWludDMyX3QgbGltaXRfZHVlLCBsaW1pdF9pbl9mbGlnaHQsIGxpbWl0X3RyaWVzLCBsaW1pdF9zZXRzOwogICAgIGludDMyX3QgbGltaXRfcmVzdWx0OworICAgIHVpbnQzMl90IGZjY19kdWUsIGZjY19pbl9mbGlnaHQsIGZjY19zZXRzOworICAgIGludDMyX3QgZmNjX3Jlc3VsdDsKIH0gVGI3MTBmdUJhdHRtZ3I7CiAKIC8qIFRiNzEwZnVVc2JJbnB1dFN0YXR1cy4gQSB6ZXJvIGN1cnJlbnQgcmVwbHkgaXMgZGlzdGluY3QgZnJvbSBhIG1pc3NpbmcKQEAgLTEyOCw2ICsxMzEsNyBAQCB2b2lkIHRiNzEwZnVfYmF0dG1ncl91c2JfY2hhbmdlZChUYjcxMGZ1QmF0dG1nciAqYik7CiAgKiAob25lIGluIGZsaWdodCwgb3Igbm90aGluZyBkdWUpLiAqLwogdWludDMyX3QgdGI3MTBmdV9iYXR0bWdyX25leHQoVGI3MTBmdUJhdHRtZ3IgKmIsIHVpbnQ4X3Qgb3V0W1RCNzEwRlVfQkFUVE1HUl9SRVFVRVNUX0JZVEVTXSk7CiAvKiBUaGUgb3duZXIncyByZXF1ZXN0IHRpbWVyIHJhbiBvdXQ6IHRoZSBmaWVsZCBpcyBza2lwcGVkIChhIGxpbWl0IHNldCBjb3VudHMgYXMgdHJpZWQpLiAqLwordm9pZCB0YjcxMGZ1X2JhdHRtZ3JfcmVxdWVzdF9mY2MoVGI3MTBmdUJhdHRtZ3IgKmIsIHVpbnQzMl90IHVhKTsKIHZvaWQgdGI3MTBmdV9iYXR0bWdyX3RpbWVvdXQoVGI3MTBmdUJhdHRtZ3IgKmIpOwogLyogQSBtZXNzYWdlIGZyb20gdGhlIGNoYW5uZWw7IHJldHVybnMgb25lIG9mIHRoZSBCbSogcmVzdWx0cy4gKi8KIGludCB0YjcxMGZ1X2JhdHRtZ3JfcmVjZWl2ZShUYjcxMGZ1QmF0dG1nciAqYiwgY29uc3QgdWludDhfdCAqZGF0YSwgdWludDMyX3QgbGVuZ3RoKTsK | base64 -d > /tmp/02.patch
-          git -C /tmp/stage8-src apply /tmp/01.patch
-          git -C /tmp/stage8-src apply /tmp/02.patch
-          if grep -rqi 'still_dfps' /tmp/stage8-src/package; then echo STILL_DFPS_PRESENT; exit 1; fi
-          rsync -a --exclude .git --exclude codemagic.yaml /tmp/stage8-src/ ./
-          echo stage8 base ready
+          git -C /tmp/stage9-src apply /tmp/01.patch
+          git -C /tmp/stage9-src apply /tmp/02.patch
+          if grep -rqi 'still_dfps' /tmp/stage9-src/package; then echo STILL_DFPS_PRESENT; exit 1; fi
+          rsync -a --exclude .git --exclude codemagic.yaml /tmp/stage9-src/ ./
+          echo stage9 base ready
       - name: Resolve Xcode 26.6 and record compiler identity
         script: |
           set -euo pipefail
@@ -321,8 +321,8 @@ workflows:
     artifacts:
       - .work/artifacts/**
 
-  tb710fu-stage8-gpu:
-    name: TB710FU Stage8 NativeMetal V2
+  tb710fu-stage9-gpu:
+    name: TB710FU Stage9 NativeMetal V2
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
@@ -333,7 +333,7 @@ workflows:
         HOMEBREW_NO_ENV_HINTS: "1"
         GPU_ADDON_BUDGET: "12582912"
     scripts:
-      - name: Stage8 checkout exact base
+      - name: Stage9 checkout exact base
         script: |
           set -euo pipefail
           # fixed4: idempotent checkout. The rsync below copies the base
@@ -342,21 +342,21 @@ workflows:
           # and is not an empty directory". Clean or reuse every clone
           # target before cloning; reuse only a real git checkout, and
           # always re-pin to the exact SHA afterwards.
-          if [ -d /tmp/stage8-src/.git ]; then
-            git -C /tmp/stage8-src fetch --filter=blob:none origin 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79 || true
+          if [ -d /tmp/stage9-src/.git ]; then
+            git -C /tmp/stage9-src fetch --filter=blob:none origin dcbb7fa69939aa286f47b53c8f2968b7518f7aee || true
           else
-            rm -rf /tmp/stage8-src
-            git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage8-src
+            rm -rf /tmp/stage9-src
+            git clone --filter=blob:none https://github.com/limingerf/UniXNU-tb710fu.git /tmp/stage9-src
           fi
-          git -C /tmp/stage8-src checkout -f 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
-          rsync -a --exclude .git --exclude codemagic.yaml --exclude external/NativeMetal /tmp/stage8-src/ ./
+          git -C /tmp/stage9-src checkout -f dcbb7fa69939aa286f47b53c8f2968b7518f7aee
+          rsync -a --exclude .git --exclude codemagic.yaml --exclude external/NativeMetal /tmp/stage9-src/ ./
           if [ -d external/NativeMetal/.git ]; then
-            git -C external/NativeMetal fetch --filter=blob:none origin 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911 || true
+            git -C external/NativeMetal fetch --filter=blob:none origin 2ff51c48d99817a3ae586108388e8a3af4cd219b || true
           else
             rm -rf external/NativeMetal
             git clone --filter=blob:none https://github.com/UniXNU/NativeMetal.git external/NativeMetal
           fi
-          git -C external/NativeMetal checkout -f 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
+          git -C external/NativeMetal checkout -f 2ff51c48d99817a3ae586108388e8a3af4cd219b
           mkdir -p .work
           if [ -d .work/UniXNU/.git ]; then
             git -C .work/UniXNU fetch --filter=blob:none origin 0c1bac3d51a3009dca1708b15a5198f4b43d057a || true
@@ -365,8 +365,8 @@ workflows:
             git clone --filter=blob:none https://github.com/UniXNU/UniXNU.git .work/UniXNU
           fi
           git -C .work/UniXNU checkout -f 0c1bac3d51a3009dca1708b15a5198f4b43d057a
-          test "$(git -C /tmp/stage8-src rev-parse HEAD)" = 7103b17ddaa5dc6f8ddebaf5589e3e7b3de6bd79
-          test "$(git -C external/NativeMetal rev-parse HEAD)" = 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
+          test "$(git -C /tmp/stage9-src rev-parse HEAD)" = dcbb7fa69939aa286f47b53c8f2968b7518f7aee
+          test "$(git -C external/NativeMetal rev-parse HEAD)" = 2ff51c48d99817a3ae586108388e8a3af4cd219b
           test "$(git -C .work/UniXNU rev-parse HEAD)" = 0c1bac3d51a3009dca1708b15a5198f4b43d057a
       - name: Install tools
         script: |
@@ -381,7 +381,7 @@ workflows:
           # the venv first on PATH (persisted via $CM_ENV) so the Build
           # step's `python3 scripts/build-tb710fu-native-metal-v2.py`
           # resolves to the venv interpreter with those packages.
-          VENV="$HOME/.venv-stage8"
+          VENV="$HOME/.venv-stage9"
           rm -rf "$VENV"
           python3 -m venv "$VENV"
           "$VENV/bin/python" -m pip install --quiet --upgrade pip
@@ -390,7 +390,7 @@ workflows:
           export VIRTUAL_ENV="$VENV"
           hash -r
           which python3; python3 --version; python3 -m pip --version
-          python3 -c 'import sys; assert sys.prefix == sys.base_prefix or "venv" in sys.prefix or sys.prefix.endswith(".venv-stage8"), sys.prefix; print("venv prefix:", sys.prefix)'
+          python3 -c 'import sys; assert sys.prefix == sys.base_prefix or "venv" in sys.prefix or sys.prefix.endswith(".venv-stage9"), sys.prefix; print("venv prefix:", sys.prefix)'
           # fixed6: the Codemagic image has no rustup at all ("rustup:
           # command not found"). Install it via the official rustup-init
           # (no default toolchain; the pinned one is installed below),
